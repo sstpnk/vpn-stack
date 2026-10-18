@@ -49,6 +49,9 @@ class AmneziaWG31GenerationSmokeTest(unittest.TestCase):
     def test_awg31_generation_emits_server_and_client_contract(self):
         result = self._generate("3.1")
 
+        # sing-box clients decode Address as netip.Prefix and need the mask.
+        self.assertRegex(result["clientConfig"], r"(?m)^Address = 10\.8\.0\.\d+/32$")
+
         expected_pairs = {
             "S3": "43",
             "S4": "12",

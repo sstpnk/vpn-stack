@@ -102,6 +102,14 @@ AMNEZIA_LINKS = (
 )
 
 
+def _with_host_prefix(address: str) -> str:
+    """Return a CIDR address; sing-box decodes endpoint addresses as netip.Prefix."""
+    address = address.strip()
+    if not address or "/" in address:
+        return address
+    return f"{address}/128" if ":" in address else f"{address}/32"
+
+
 def generate_nekobox_json(conf_text: str) -> bytes:
     """Parse AmneziaWG .conf and generate NekoBox/sing-box endpoint JSON."""
     ep = {"type": "proxy", "useIntegratedTun": False}
@@ -121,7 +129,9 @@ def generate_nekobox_json(conf_text: str) -> bytes:
             if k == "PrivateKey":
                 ep["private_key"] = v
             elif k == "Address":
-                ep["address"] = [v]
+                ep["address"] = [
+                    _with_host_prefix(item) for item in v.split(",") if item.strip()
+                ]
             elif k == "DNS":
                 ep["dns"] = v
             elif k == "MTU":

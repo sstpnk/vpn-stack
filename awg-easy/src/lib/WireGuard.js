@@ -278,10 +278,16 @@ ${client.preSharedKey ? `PresharedKey = ${client.preSharedKey}\n` : ''
       ...client.masking,
     };
 
+    // sing-box based clients decode Address as netip.Prefix and reject a bare
+    // IP, so the client config always carries an explicit host prefix.
+    const clientAddress = client.address.includes('/')
+      ? client.address
+      : `${client.address}/32`;
+
     return `
 [Interface]
 PrivateKey = ${client.privateKey ? `${client.privateKey}` : 'REPLACE_ME'}
-Address = ${client.address}
+Address = ${clientAddress}
 ${WG_DEFAULT_DNS ? `DNS = ${WG_DEFAULT_DNS}\n` : ''}\
 ${WG_MTU ? `MTU = ${WG_MTU}\n` : ''}\
 
